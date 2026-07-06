@@ -1,0 +1,30 @@
+/* CORROSION CHAMBER — tanque de vidrio.
+   El líquido (#chamberLiquid) y el material (#corrChar) se apilan por orden del
+   DOM; no se les asigna z-index para que el material quede sobre el líquido. */
+.chamber{
+  width:260px;height:300px;border-radius:16px;position:relative;overflow:hidden;
+  border:2px solid rgba(150,205,225,0.35);
+  background:linear-gradient(180deg,rgba(190,225,240,0.07),rgba(57,230,155,0.04));
+  backdrop-filter:blur(2px);
+  box-shadow:inset 0 0 46px rgba(120,200,220,0.1),inset 0 2px 6px rgba(255,255,255,0.18),0 22px 44px rgba(0,0,0,0.5);
+}
+/* reflejo diagonal de vidrio (delante del contenido, muy sutil) */
+.chamber::before{
+  content:'';position:absolute;top:0;left:0;width:45%;height:100%;pointer-events:none;z-index:4;
+  background:linear-gradient(120deg,rgba(255,255,255,0.14),rgba(255,255,255,0.03) 45%,transparent 60%);
+}
+/* borde superior del tanque */
+.chamber::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:12px;pointer-events:none;z-index:4;
+  background:linear-gradient(180deg,rgba(255,255,255,0.22),transparent);
+}
+.chamber .liquid{position:absolute;left:0;right:0;bottom:0;height:0%;transition:height 1s, background 1s;opacity:.55;}
+/* superficie del líquido */
+.chamber .liquid::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,0.35);
+}
+.bubble{position:absolute;bottom:0;border-radius:50%;background:rgba(255,255,255,0.5);animation:bubbleUp 2.4s linear infinite;}
+@keyframes bubbleUp{0%{transform:translateY(0);opacity:.8;}100%{transform:translateY(-260px);opacity:0;}}
+.env-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.env-btn{flex:1 1 45%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-size:.78rem;font-weight:600;transition:.2s;}
+.env-btn.active{border-color:var(--green);background:rgba(57,230,155,0.15);color:var(--green);}

@@ -1,0 +1,28 @@
+/* ============ LAB MAIN SCENE ============ */
+#view-lab{background:radial-gradient(circle at 50% 0%, #15233d, #070b14 70%);}
+.lab-room{position:relative;min-height:100%;padding:90px 4vw 60px;max-width:1200px;margin:0 auto;}
+.lab-room h2{text-align:center;font-size:1.9rem;}
+.lab-room .lab-sub{text-align:center;color:var(--text-soft);margin-top:8px;font-size:.92rem;}
+.floor{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(180deg,rgba(63,140,255,0.05),rgba(63,140,255,0.12));border-top:1px solid var(--line);}
+.stations{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:60px;}
+@media(max-width:900px){.stations{grid-template-columns:repeat(2,1fr);}}
+.station{
+  background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:26px 18px 20px;
+  text-align:center;cursor:pointer;transition:.25s;position:relative;overflow:hidden;
+}
+.station:hover{transform:translateY(-8px);border-color:var(--cyan);box-shadow:0 20px 50px rgba(57,230,224,0.18);}
+.station .machine{width:100%;height:120px;display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px;border-radius:14px;position:relative;}
+.station .machine .led{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.m-thermal{background:radial-gradient(circle,rgba(255,92,92,0.25),transparent 70%);color:var(--red);}
+.m-thermal .led{background:var(--red);}
+.m-press{background:radial-gradient(circle,rgba(63,140,255,0.25),transparent 70%);color:var(--blue);}
+.m-press .led{background:var(--blue);}
+.m-hard{background:radial-gradient(circle,rgba(138,107,255,0.25),transparent 70%);color:var(--violet);}
+.m-hard .led{background:var(--violet);}
+.m-corr{background:radial-gradient(circle,rgba(57,230,155,0.25),transparent 70%);color:var(--green);}
+.m-corr .led{background:var(--green);}
+.station h3{font-size:1.02rem;}
+.station p{color:var(--text-soft);font-size:.78rem;margin-top:6px;}
+.station .enter-tag{margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--cyan);font-family:'JetBrains Mono';opacity:0;transition:.2s;}
+.station:hover .enter-tag{opacity:1;}

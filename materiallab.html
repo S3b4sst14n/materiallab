@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaterialLab — Laboratorio Virtual de Materiales</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0d1626; --panel:#101b30; --panel2:#16223b;
+  --cyan:#39e6e0; --blue:#3f8cff; --violet:#8a6bff; --amber:#ffb454; --red:#ff5c5c; --green:#39e69b;
+  --text:#eaf2ff; --text-soft:#8ea3c4; --line:rgba(255,255,255,0.08);
+  --glass: rgba(20,30,50,0.55);
+}
+body.light{
+  --bg:#eef2f8; --bg2:#e3e9f3; --panel:#ffffff; --panel2:#f3f6fb;
+  --text:#0d1626; --text-soft:#516079; --line:rgba(10,20,40,0.1);
+  --glass: rgba(255,255,255,0.6);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{
+  font-family:'Inter',sans-serif; background:var(--bg); color:var(--text);
+  overflow:hidden; transition:background .4s, color .4s;
+}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;}
+.mono{font-family:'JetBrains Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+.view{position:fixed;inset:0;display:none;overflow:auto;}
+.view.active{display:block;}
+
+/* ============ TOP UTILITY BAR ============ */
+.utilbar{position:fixed;top:14px;right:16px;z-index:500;display:flex;gap:10px;}
+.ubtn{width:38px;height:38px;border-radius:10px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:.2s;}
+.ubtn:hover{background:rgba(63,140,255,0.25);}
+
+/* ============ INTRO ============ */
+#view-intro{background:
+  radial-gradient(circle at 20% 25%, rgba(63,140,255,0.25), transparent 50%),
+  radial-gradient(circle at 80% 75%, rgba(138,107,255,0.22), transparent 50%),
+  linear-gradient(180deg,#060a13,#0c1322 60%, #070b14);
+}
+.intro-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(circle at 50% 40%, black, transparent 75%);}
+.intro-wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;}
+.logo-mark{width:74px;height:74px;border-radius:20px;background:linear-gradient(135deg,var(--blue),var(--violet));display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:22px;box-shadow:0 0 60px rgba(63,140,255,0.5);animation:floaty 4s ease-in-out infinite;}
+@keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+.intro-wrap h1{font-size:4rem;letter-spacing:-2px;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.intro-wrap .sub{color:var(--cyan);font-weight:600;margin-top:10px;font-size:1.15rem;letter-spacing:.3px;}
+.intro-wrap .desc{color:var(--text-soft);max-width:520px;margin:18px auto 0;line-height:1.6;font-size:.95rem;}
+.enter-btn{margin-top:36px;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;padding:18px 38px;border-radius:14px;font-family:'Space Grotesk';font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(63,140,255,0.4);transition:.25s;}
+.enter-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 50px rgba(63,140,255,0.6);}
+.deco-icon{position:absolute;color:rgba(255,255,255,0.08);font-size:3rem;animation:floaty 6s ease-in-out infinite;}
+
+/* ============ LAB MAIN SCENE ============ */
+#view-lab{background:radial-gradient(circle at 50% 0%, #15233d, #070b14 70%);}
+.lab-room{position:relative;min-height:100%;padding:90px 4vw 60px;max-width:1200px;margin:0 auto;}
+.lab-room h2{text-align:center;font-size:1.9rem;}
+.lab-room .lab-sub{text-align:center;color:var(--text-soft);margin-top:8px;font-size:.92rem;}
+.floor{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(180deg,rgba(63,140,255,0.05),rgba(63,140,255,0.12));border-top:1px solid var(--line);}
+.stations{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:60px;}
+@media(max-width:900px){.stations{grid-template-columns:repeat(2,1fr);}}
+.station{
+  background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:26px 18px 20px;
+  text-align:center;cursor:pointer;transition:.25s;position:relative;overflow:hidden;
+}
+.station:hover{transform:translateY(-8px);border-color:var(--cyan);box-shadow:0 20px 50px rgba(57,230,224,0.18);}
+.station .machine{width:100%;height:120px;display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px;border-radius:14px;position:relative;}
+.station .machine .led{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.m-thermal{background:radial-gradient(circle,rgba(255,92,92,0.25),transparent 70%);color:var(--red);}
+.m-thermal .led{background:var(--red);}
+.m-press{background:radial-gradient(circle,rgba(63,140,255,0.25),transparent 70%);color:var(--blue);}
+.m-press .led{background:var(--blue);}
+.m-hard{background:radial-gradient(circle,rgba(138,107,255,0.25),transparent 70%);color:var(--violet);}
+.m-hard .led{background:var(--violet);}
+.m-corr{background:radial-gradient(circle,rgba(57,230,155,0.25),transparent 70%);color:var(--green);}
+.m-corr .led{background:var(--green);}
+.station h3{font-size:1.02rem;}
+.station p{color:var(--text-soft);font-size:.78rem;margin-top:6px;}
+.station .enter-tag{margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--cyan);font-family:'JetBrains Mono';opacity:0;transition:.2s;}
+.station:hover .enter-tag{opacity:1;}
+
+/* ============ COMMON LAB PAGE LAYOUT ============ */
+.labpage{padding:80px 4vw 60px;max-width:1200px;margin:0 auto;}
+.back-btn{position:fixed;top:14px;left:16px;z-index:500;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:10px;font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.labpage-header{text-align:center;margin-bottom:30px;}
+.labpage-header .eyebrow{color:var(--cyan);font-family:'JetBrains Mono';font-size:.75rem;letter-spacing:2px;text-transform:uppercase;}
+.labpage-header h2{font-size:1.9rem;margin-top:6px;}
+.lab-layout{display:grid;grid-template-columns:1fr 320px;gap:24px;}
+@media(max-width:980px){.lab-layout{grid-template-columns:1fr;}}
+.panel{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:22px;}
+.panel h4{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-soft);font-family:'JetBrains Mono';margin-bottom:14px;}
+
+/* material tray */
+.material-tray{display:flex;flex-wrap:wrap;gap:12px;}
+.matchar{
+  width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
+  cursor:grab;flex-shrink:0;box-shadow:0 6px 16px rgba(0,0,0,0.35);transition:transform .15s;
+}
+.matchar:active{cursor:grabbing;}
+.matchar:hover{transform:scale(1.08);}
+.matchar .face{position:relative;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.matchar .eyes{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);display:flex;gap:9px;}
+.matchar .eye{width:6px;height:6px;border-radius:50%;background:#0a1322;animation:blinkEye 4s infinite;}
+@keyframes blinkEye{0%,92%,100%{transform:scaleY(1);}95%{transform:scaleY(0.1);}}
+.matchar .mouth{position:absolute;bottom:30%;left:50%;transform:translateX(-50%);width:14px;height:6px;border:0 solid transparent;border-bottom:2px solid #0a1322;border-radius:0 0 10px 10px;}
+.matchar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:.62rem;white-space:nowrap;color:var(--text-soft);font-family:'JetBrains Mono';}
+.matchar.breathing{animation:breathe 3s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+
+.tray-item-wrap{position:relative;margin-bottom:22px;}
+
+/* slot / drop zone */
+.drop-zone{
+  border:2px dashed rgba(255,255,255,0.18);border-radius:16px;min-height:120px;display:flex;align-items:center;justify-content:center;
+  transition:.2s;position:relative;
+}
+.drop-zone.dragover{border-color:var(--cyan);background:rgba(57,230,224,0.08);}
+.drop-zone.filled{border-style:solid;border-color:var(--cyan);}
+.drop-hint{color:var(--text-soft);font-size:.82rem;text-align:center;}
+
+/* buttons / controls */
+.ctrl-btn{
+  background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;padding:13px 22px;border-radius:10px;
+  font-weight:700;font-family:'Space Grotesk';font-size:.9rem;width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:.2s;
+}
+.ctrl-btn:disabled{opacity:.35;cursor:not-allowed;}
+.ctrl-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(63,140,255,0.4);}
+.ctrl-btn.danger{background:linear-gradient(135deg,#ff5c5c,#ff8a5c);}
+.ctrl-btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border-radius:10px;padding:10px 14px;margin-top:10px;}
+.switch{width:42px;height:24px;border-radius:14px;background:#33445f;position:relative;cursor:pointer;transition:.2s;}
+.switch.on{background:var(--green);}
+.switch .knob-dot{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;}
+.switch.on .knob-dot{left:21px;}
+
+/* rotary knob */
+.knob-wrap{display:flex;flex-direction:column;align-items:center;margin-top:16px;}
+.knob{
+  width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #2a3955, #0e1626);
+  border:3px solid var(--panel2);position:relative;cursor:grab;box-shadow:inset 0 4px 10px rgba(0,0,0,0.5), 0 6px 18px rgba(0,0,0,0.4);
+}
+.knob .pointer{position:absolute;top:8px;left:50%;width:4px;height:34px;background:var(--cyan);border-radius:2px;transform-origin:50% 42px;transform:translateX(-50%) rotate(0deg);box-shadow:0 0 8px var(--cyan);}
+.knob-val{margin-top:10px;font-family:'JetBrains Mono';font-weight:700;font-size:1.1rem;color:var(--cyan);}
+.knob-label{font-size:.72rem;color:var(--text-soft);font-family:'JetBrains Mono';text-transform:uppercase;}
+
+/* digital readout */
+.digital{background:#03070d;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;font-family:'JetBrains Mono';color:var(--cyan);box-shadow:inset 0 0 18px rgba(57,230,224,0.15);}
+.digital .big{font-size:2.1rem;font-weight:700;}
+.digital .lbl{font-size:.68rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:1px;}
+
+/* MACHINE STAGE (shared visual stage area) */
+.stage{
+  position:relative;background:linear-gradient(180deg,#0c1424,#070c16);border-radius:18px;border:1px solid var(--line);
+  min-height:420px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.stage::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 20%, rgba(63,140,255,0.12), transparent 60%);}
+.stage-floor{position:absolute;bottom:0;left:0;right:0;height:34px;background:linear-gradient(180deg,rgba(255,255,255,0.04),transparent);border-top:1px solid var(--line);}
+
+/* particles */
+.particle{position:absolute;border-radius:50%;pointer-events:none;}
+
+/* floating explanation */
+.float-explain{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(140%);max-width:480px;width:90%;
+  background:var(--panel);border:1px solid var(--cyan);border-radius:14px;padding:16px 20px;box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  z-index:600;transition:transform .4s cubic-bezier(.2,.8,.2,1);font-size:.88rem;line-height:1.5;
+}
+.float-explain.show{transform:translateX(-50%) translateY(0);}
+.float-explain .ttl{color:var(--cyan);font-family:'Space Grotesk';font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+
+/* THERMAL CHAMBER */
+.oven{width:230px;height:240px;border-radius:18px;background:linear-gradient(180deg,#222d44,#10182a);border:6px solid #1c2741;position:relative;box-shadow:0 20px 40px rgba(0,0,0,0.5);}
+.oven .oven-window{position:absolute;top:30px;left:25px;right:25px;bottom:60px;border-radius:10px;background:#05070c;border:4px solid #0a1320;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:.4s;}
+.oven .oven-door{position:absolute;inset:0;background:linear-gradient(135deg,#2d3a56,#16203a);border-radius:14px;transform-origin:left center;transition:transform .6s ease;z-index:5;display:flex;align-items:center;justify-content:center;border:2px solid #38496b;}
+.oven.open .oven-door{transform:rotateY(-100deg);}
+.oven .oven-vents{position:absolute;bottom:14px;left:20px;right:20px;display:flex;gap:6px;justify-content:center;}
+.oven .vent{width:10px;height:10px;border-radius:50%;background:#0a1320;}
+.oven.heating .vent{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1s infinite;}
+.heat-glow{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,80,30,0.0),transparent);transition:background 1s;}
+
+/* PRESS MACHINE */
+.press-rig{width:280px;height:340px;position:relative;}
+.press-frame{position:absolute;top:0;left:30px;right:30px;height:60px;background:linear-gradient(180deg,#26334e,#141d33);border-radius:10px;z-index:1;}
+.press-arm{position:absolute;top:55px;left:50%;transform:translateX(-50%);width:18px;height:60px;background:linear-gradient(180deg,#3a4a6c,#202c46);z-index:1;}
+/* El pistón se posiciona vía JS (top en px) para sincronizar el contacto físico con el material */
+.press-head{position:absolute;top:110px;left:50%;width:110px;height:34px;background:linear-gradient(180deg,#4a5e88,#26334e);border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,0.4);transform:translateX(-50%);z-index:6;}
+.press-base{position:absolute;bottom:30px;left:30px;right:30px;height:18px;background:#1a2236;border-radius:6px;z-index:1;}
+.press-platform{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);width:150px;height:14px;background:#222d44;border-radius:4px;z-index:2;}
+/* Capa SVG del material: siempre por delante del pistón y la plataforma */
+#pressMaterialLayer{position:absolute;inset:0;pointer-events:none;z-index:8;}
+.press-rig.shaking{animation:pressShake .28s ease;}
+@keyframes pressShake{
+  0%{transform:translateX(0);} 20%{transform:translateX(-3px);} 40%{transform:translateX(3px);}
+  60%{transform:translateX(-2px);} 80%{transform:translateX(2px);} 100%{transform:translateX(0);}
+}
+
+/* HARDNESS BENCH — REDESIGNED */
+#hardCanvas{display:block;border-radius:14px;background:transparent;}
+.hard-controls{display:flex;flex-direction:column;gap:10px;}
+.resistance-meter-wrap{background:#03070d;border:1px solid var(--line);border-radius:10px;padding:14px;}
+.resistance-meter-wrap .rm-label{font-family:'JetBrains Mono';font-size:.7rem;color:var(--text-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.rm-bar-bg{height:22px;background:#0a1120;border-radius:6px;overflow:hidden;position:relative;}
+.rm-bar-fill{height:100%;border-radius:6px;transition:width .8s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;}
+.rm-bar-fill span{font-family:'JetBrains Mono';font-size:.7rem;font-weight:700;color:#fff;white-space:nowrap;}
+.rm-scale{display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:.6rem;color:var(--text-soft);margin-top:4px;}
+.compare-panel{display:none;flex-direction:column;gap:6px;margin-top:10px;}
+.compare-panel.active{display:flex;}
+.compare-slot{border:2px dashed rgba(255,255,255,0.18);border-radius:10px;padding:10px;min-height:54px;display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--text-soft);transition:.2s;font-family:'JetBrains Mono';}
+.compare-slot.dragover{border-color:var(--violet);background:rgba(138,107,255,0.1);}
+.compare-slot.filled{border-style:solid;border-color:var(--violet);}
+.mat-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:.72rem;font-family:'JetBrains Mono';font-weight:600;}
+.compare-btn{background:linear-gradient(135deg,var(--violet),#5a3fbf);color:#fff;border:none;padding:11px 16px;border-radius:10px;font-weight:700;font-family:'Space Grotesk';font-size:.82rem;width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;}
+.compare-btn:hover{transform:translateY(-2px);}
+
+/* CORROSION CHAMBER */
+.chamber{width:260px;height:300px;border-radius:14px;border:3px solid rgba(57,230,155,0.35);background:rgba(57,230,155,0.04);position:relative;overflow:hidden;backdrop-filter:blur(2px);}
+.chamber .liquid{position:absolute;left:0;right:0;bottom:0;height:0%;transition:height 1s, background 1s;opacity:.55;}
+.bubble{position:absolute;bottom:0;border-radius:50%;background:rgba(255,255,255,0.5);animation:bubbleUp 2.4s linear infinite;}
+@keyframes bubbleUp{0%{transform:translateY(0);opacity:.8;}100%{transform:translateY(-260px);opacity:0;}}
+.env-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.env-btn{flex:1 1 45%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;font-size:.78rem;font-weight:600;transition:.2s;}
+.env-btn.active{border-color:var(--green);background:rgba(57,230,155,0.15);color:var(--green);}
+
+/* progress meter generic */
+.meter{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:6px;}
+.meter .fill{height:100%;width:0%;border-radius:6px;transition:width .3s;}
+
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:8px;}
+</style>
+</head>
+<body>
+
+<div class="utilbar">
+  <div class="ubtn" id="themeBtn" title="Modo claro/oscuro"><i class="fa-solid fa-circle-half-stroke"></i></div>
+</div>
+
+<!-- ============ VIEW: INTRO ============ -->
+<section class="view active" id="view-intro">
+  <div class="intro-grid"></div>
+  <i class="fa-solid fa-flask deco-icon" style="top:14%;left:10%;animation-delay:.5s;"></i>
+  <i class="fa-solid fa-bolt deco-icon" style="top:70%;left:15%;animation-delay:1.5s;"></i>
+  <i class="fa-solid fa-gear deco-icon" style="top:20%;right:12%;animation-delay:2.2s;"></i>
+  <i class="fa-solid fa-vial deco-icon" style="top:68%;right:14%;animation-delay:1s;"></i>
+  <div class="intro-wrap">
+    <div class="logo-mark"><i class="fa-solid fa-cubes-stacked"></i></div>
+    <h1>MaterialLab</h1>
+    <div class="sub">Laboratorio Virtual de Ingeniería de Materiales</div>
+    <p class="desc">Explora cómo reaccionan distintos materiales bajo condiciones reales mediante experimentos interactivos.</p>
+    <button class="enter-btn" onclick="enterLab()"><i class="fa-solid fa-door-open"></i> Entrar al Laboratorio</button>
+  </div>
+</section>
+
+<!-- ============ VIEW: LAB MAIN SCENE ============ -->
+<section class="view" id="view-lab">
+  <div class="lab-room">
+    <h2>Sala Principal</h2>
+    <p class="lab-sub">Camina por el laboratorio y elige una estación experimental.</p>
+    <div class="stations">
+      <div class="station" onclick="openLab('thermal')">
+        <div class="machine m-thermal"><div class="led"></div><i class="fa-solid fa-fire"></i></div>
+        <h3>Cámara Térmica</h3>
+        <p>Observa fusión, dilatación y deformación por calor.</p>
+        <span class="enter-tag"><i class="fa-solid fa-arrow-right"></i> ENTRAR</span>
+      </div>
+      <div class="station" onclick="openLab('press')">
+        <div class="machine m-press"><div class="led"></div><i class="fa-solid fa-gavel"></i></div>
+        <h3>Prensa Hidráulica</h3>
+        <p>Ensayo de resistencia mecánica bajo compresión.</p>
+        <span class="enter-tag"><i class="fa-solid fa-arrow-right"></i> ENTRAR</span>
+      </div>
+      <div class="station" onclick="openLab('hardness')">
+        <div class="machine m-hard"><div class="led"></div><i class="fa-solid fa-gem"></i></div>
+        <h3>Banco de Dureza</h3>
+        <p>Rayado con punta diamantada y medición de surco.</p>
+        <span class="enter-tag"><i class="fa-solid fa-arrow-right"></i> ENTRAR</span>
+      </div>
+      <div class="station" onclick="openLab('corrosion')">
+        <div class="machine m-corr"><div class="led"></div><i class="fa-solid fa-flask-vial"></i></div>
+        <h3>Cámara de Corrosión</h3>
+        <p>Time-lapse de degradación en distintos ambientes.</p>
+        <span class="enter-tag"><i class="fa-solid fa-arrow-right"></i> ENTRAR</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW: LAB 1 - TERMICA ============ -->
+<section class="view" id="view-thermal">
+  <div class="back-btn" onclick="backToLab()"><i class="fa-solid fa-arrow-left"></i> Sala principal</div>
+  <div class="labpage">
+    <div class="labpage-header"><div class="eyebrow">Laboratorio 01 · Calor</div><h2><i class="fa-solid fa-fire" style="color:var(--red);"></i> Cámara Térmica</h2></div>
+    <div class="lab-layout">
+      <div class="panel">
+        <h4>Horno industrial</h4>
+        <div class="stage" id="thermalStage">
+          <div class="stage-floor"></div>
+          <div class="heat-glow" id="heatGlow"></div>
+          <div class="oven" id="oven">
+            <div class="oven-door" id="ovenDoor"><i class="fa-solid fa-lock" style="color:#5b6f96;"></i></div>
+            <div class="oven-window" id="ovenWindow"></div>
+            <div class="oven-vents"><div class="vent"></div><div class="vent"></div><div class="vent"></div><div class="vent"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Bandeja de materiales</h4>
+        <div class="material-tray" id="thermalTray"></div>
+        <h4 style="margin-top:20px;">Panel de control</h4>
+        <div class="toggle-row"><span>Puerta del horno</span><div class="switch" id="doorSwitch" onclick="toggleDoor()"><div class="knob-dot"></div></div></div>
+        <div class="toggle-row"><span>Encendido</span><div class="switch" id="powerSwitch" onclick="togglePower()"><div class="knob-dot"></div></div></div>
+        <div class="knob-wrap">
+          <div class="knob" id="tempKnob"><div class="pointer" id="tempPointer"></div></div>
+          <div class="knob-val" id="tempKnobVal">0°C</div>
+          <div class="knob-label">Perilla de temperatura</div>
+        </div>
+        <div class="digital" style="margin-top:16px;">
+          <div class="lbl">Temperatura interna</div>
+          <div class="big" id="tempDigital">0°C</div>
+        </div>
+        <button class="ctrl-btn ghost" onclick="resetThermal()" style="margin-top:16px;"><i class="fa-solid fa-rotate-left"></i> Reiniciar experimento</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW: LAB 2 - PRENSA ============ -->
+<section class="view" id="view-press">
+  <div class="back-btn" onclick="backToLab()"><i class="fa-solid fa-arrow-left"></i> Sala principal</div>
+  <div class="labpage">
+    <div class="labpage-header"><div class="eyebrow">Laboratorio 02 · Mecánica</div><h2><i class="fa-solid fa-gavel" style="color:var(--blue);"></i> Prensa Hidráulica</h2></div>
+    <div class="lab-layout">
+      <div class="panel">
+        <h4>Prensa de compresión</h4>
+        <div class="stage" id="pressStage" ondragover="dz_over(event)" ondrop="pressDrop(event)" ondragleave="dz_leave(event)">
+          <div class="stage-floor"></div>
+          <div class="press-rig" id="pressRig">
+            <div class="press-frame"></div>
+            <div class="press-arm"></div>
+            <div class="press-platform" id="pressPlatform"></div>
+            <div class="press-head" id="pressHead"></div>
+            <div class="press-base"></div>
+            <svg id="pressMaterialLayer" viewBox="0 0 280 340" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Bandeja de materiales</h4>
+        <div class="material-tray" id="pressTray"></div>
+        <h4 style="margin-top:20px;">Zona de carga</h4>
+        <div class="drop-zone" id="pressDrop" ondragover="dz_over(event)" ondrop="pressDrop(event)" ondragleave="dz_leave(event)"><div class="drop-hint" id="pressDropHint">Arrastra un material a la plataforma</div></div>
+        <button class="ctrl-btn" id="pressStartBtn" disabled onclick="startPress()"><i class="fa-solid fa-play"></i> INICIAR COMPRESIÓN</button>
+        <div class="digital" style="margin-top:16px;">
+          <div class="lbl">Carga aplicada</div>
+          <div class="big" id="pressDigital">0 kN</div>
+        </div>
+        <button class="ctrl-btn ghost" onclick="resetPress()" style="margin-top:10px;"><i class="fa-solid fa-rotate-left"></i> Reiniciar experimento</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW: LAB 3 - DUREZA ============ -->
+<section class="view" id="view-hardness">
+  <div class="back-btn" onclick="backToLab()"><i class="fa-solid fa-arrow-left"></i> Sala principal</div>
+  <div class="labpage">
+    <div class="labpage-header"><div class="eyebrow">Laboratorio 03 · Dureza</div><h2><i class="fa-solid fa-gem" style="color:var(--violet);"></i> Ensayo de Rayado con Punta Diamantada</h2></div>
+    <div class="lab-layout">
+      <div class="panel" style="padding:14px;">
+        <h4>Escenario de ensayo</h4>
+        <canvas id="hardCanvas" width="740" height="420" style="width:100%;max-width:740px;"></canvas>
+      </div>
+      <div class="panel hard-controls">
+        <h4>Bandeja de materiales</h4>
+        <div class="material-tray" id="hardTray"></div>
+
+        <h4 style="margin-top:16px;">Zona de ensayo</h4>
+        <div class="drop-zone" id="hardDrop" ondragover="dz_over(event)" ondrop="hardDropNew(event)" ondragleave="dz_leave(event)">
+          <div class="drop-hint" id="hardDropHint">Arrastra un material aquí</div>
+        </div>
+
+        <!-- Resistance meter -->
+        <div class="resistance-meter-wrap" style="margin-top:14px;">
+          <div class="rm-label"><i class="fa-solid fa-shield-halved"></i>&nbsp; Resistencia al rayado</div>
+          <div class="rm-bar-bg">
+            <div class="rm-bar-fill" id="rmFill" style="width:0%;background:linear-gradient(90deg,#ff5c5c,#ffb454);"><span id="rmLabel">—</span></div>
+          </div>
+          <div class="rm-scale"><span>Blando</span><span>Medio</span><span>Duro</span><span>Muy duro</span></div>
+        </div>
+
+        <!-- Compare button -->
+        <button class="compare-btn" id="compareToggleBtn" onclick="toggleCompare()">
+          <i class="fa-solid fa-code-compare"></i> Comparar con otro material
+        </button>
+        <div class="compare-panel" id="comparePanel">
+          <div class="compare-slot" id="compareSlot" ondragover="dz_over(event)" ondrop="compareDropNew(event)" ondragleave="dz_leave(event)">
+            <span id="compareHint">Arrastra el 2° material aquí</span>
+          </div>
+        </div>
+
+        <button class="ctrl-btn" id="hardStartBtn" disabled onclick="startScratchNew()"><i class="fa-solid fa-play"></i> INICIAR RAYADO</button>
+        <button class="ctrl-btn ghost" onclick="resetHardNew()" style="margin-top:8px;"><i class="fa-solid fa-rotate-left"></i> Reiniciar experimento</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW: LAB 4 - CORROSION ============ -->
+<section class="view" id="view-corrosion">
+  <div class="back-btn" onclick="backToLab()"><i class="fa-solid fa-arrow-left"></i> Sala principal</div>
+  <div class="labpage">
+    <div class="labpage-header"><div class="eyebrow">Laboratorio 04 · Química</div><h2><i class="fa-solid fa-flask-vial" style="color:var(--green);"></i> Cámara de Corrosión</h2></div>
+    <div class="lab-layout">
+      <div class="panel">
+        <h4>Cámara transparente</h4>
+        <div class="stage" id="corrStage">
+          <div class="stage-floor"></div>
+          <div class="chamber" id="chamber"><div class="liquid" id="chamberLiquid"></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Bandeja de materiales</h4>
+        <div class="material-tray" id="corrTray"></div>
+        <h4 style="margin-top:20px;">Ambiente</h4>
+        <div class="env-btns" id="envBtns">
+          <button class="env-btn" data-env="agua" onclick="selectEnv('agua')">💧 Agua</button>
+          <button class="env-btn" data-env="salada" onclick="selectEnv('salada')">🌊 Agua salada</button>
+          <button class="env-btn" data-env="acido" onclick="selectEnv('acido')">🧪 Ácido</button>
+          <button class="env-btn" data-env="industrial" onclick="selectEnv('industrial')">🏭 Industrial</button>
+        </div>
+        <div class="drop-zone" id="corrDrop" ondragover="dz_over(event)" ondrop="corrDrop(event)" ondragleave="dz_leave(event)" style="margin-top:14px;"><div class="drop-hint" id="corrDropHint">Arrastra un material a la cámara</div></div>
+        <button class="ctrl-btn" id="corrStartBtn" disabled onclick="startCorrosion()"><i class="fa-solid fa-play"></i> INICIAR EXPERIMENTO</button>
+        <div style="margin-top:14px;">
+          <div class="knob-label">Avance del tiempo (time-lapse)</div>
+          <div class="meter"><div class="fill" id="corrMeter" style="background:linear-gradient(90deg,var(--green),var(--amber));"></div></div>
+        </div>
+        <button class="ctrl-btn ghost" onclick="resetCorr()" style="margin-top:10px;"><i class="fa-solid fa-rotate-left"></i> Reiniciar experimento</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="float-explain" id="floatExplain">
+  <div class="ttl"><i class="fa-solid fa-lightbulb"></i> Observación</div>
+  <div id="floatExplainText"></div>
+</div>
+
+<script>
+/* ======================================================================
+   BASE DE DATOS DE MATERIALES (data/materiales.json simulada)
+   Propiedades normalizadas 0-100:
+   meltRes: resistencia a fundirse/deformarse con calor (alto = aguanta más calor)
+   ductility: capacidad de deformarse sin romper
+   brittleness: fragilidad (alto = se rompe de golpe)
+   hardness: dureza superficial
+   corrosionRes: resistencia a la corrosión
+   ====================================================================== */
+const MATERIALS = [
+  {id:'acero', name:'Acero', cat:'Metal', color:'#9aa7bd', meltRes:55, ductility:55, brittleness:20, hardness:55, corrosionRes:25},
+  {id:'inox', name:'Acero inoxidable', cat:'Metal', color:'#c7d0e0', meltRes:70, ductility:55, brittleness:18, hardness:60, corrosionRes:88},
+  {id:'aluminio', name:'Aluminio', cat:'Metal', color:'#d7dde6', meltRes:35, ductility:70, brittleness:12, hardness:30, corrosionRes:62},
+  {id:'titanio', name:'Titanio', cat:'Metal', color:'#b7c2d6', meltRes:85, ductility:60, brittleness:15, hardness:58, corrosionRes:92},
+  {id:'cobre', name:'Cobre', cat:'Metal', color:'#e08a5b', meltRes:45, ductility:80, brittleness:8, hardness:25, corrosionRes:55},
+  {id:'alumina', name:'Alúmina', cat:'Cerámico', color:'#e7e2d8', meltRes:97, ductility:5, brittleness:92, hardness:95, corrosionRes:95},
+  {id:'sic', name:'Carburo de Silicio', cat:'Cerámico', color:'#6b6f78', meltRes:99, ductility:4, brittleness:90, hardness:96, corrosionRes:90},
+  {id:'pvc', name:'PVC', cat:'Polímero', color:'#cfe8f2', meltRes:10, ductility:30, brittleness:35, hardness:15, corrosionRes:78},
+  {id:'pet', name:'PET', cat:'Polímero', color:'#bfe6e0', meltRes:14, ductility:35, brittleness:30, hardness:14, corrosionRes:60},
+  {id:'pe', name:'Polietileno', cat:'Polímero', color:'#d9f0c8', meltRes:9, ductility:60, brittleness:10, hardness:8, corrosionRes:80},
+  {id:'nylon', name:'Nylon', cat:'Polímero', color:'#f0e3c8', meltRes:18, ductility:55, brittleness:18, hardness:22, corrosionRes:52},
+  {id:'pc', name:'Policarbonato', cat:'Polímero', color:'#d8eaf7', meltRes:20, ductility:65, brittleness:12, hardness:25, corrosionRes:55},
+  {id:'fibravidrio', name:'Fibra de Vidrio', cat:'Compuesto', color:'#f3e9c9', meltRes:60, ductility:15, brittleness:55, hardness:50, corrosionRes:78},
+  {id:'fibracarbono', name:'Fibra de Carbono', cat:'Compuesto', color:'#3a3f47', meltRes:90, ductility:10, brittleness:60, hardness:70, corrosionRes:90},
+];
+
+/* ======================================================================
+   UTILIDADES GENERALES
+   ====================================================================== */
+function $(id){return document.getElementById(id);}
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function enterLab(){ showView('view-lab'); }
+function openLab(name){ showView('view-'+name); }
+function backToLab(){ showView('view-lab'); }
+
+function explain(title, text){
+  $('floatExplainText').innerHTML = text;
+  $('floatExplain').querySelector('.ttl').innerHTML = '<i class="fa-solid fa-lightbulb"></i> '+title;
+  $('floatExplain').classList.add('show');
+  clearTimeout(window._expTimer);
+  window._expTimer = setTimeout(()=>$('floatExplain').classList.remove('show'), 7000);
+}
+
+/* genera un personaje-material (cara con ojos, boca, animación de respiración) */
+function makeCharacter(mat, size){
+  size = size || 64;
+  const wrap = document.createElement('div');
+  wrap.className = 'matchar breathing';
+  wrap.style.width = size+'px'; wrap.style.height = size+'px';
+  wrap.style.background = `radial-gradient(circle at 35% 30%, ${lighten(mat.color,18)}, ${mat.color})`;
+  wrap.draggable = true;
+  wrap.dataset.matId = mat.id;
+  wrap.innerHTML = `
+    <div class="face">
+      <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+      <div class="mouth"></div>
+    </div>
+    <div class="matchar-label">${mat.name}</div>`;
+  wrap.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', mat.id); });
+  return wrap;
+}
+function lighten(hex, amt){
+  const c = hex.replace('#','');
+  const num = parseInt(c,16);
+  let r=(num>>16)+amt, g=((num>>8)&0x00FF)+amt, b=(num&0x0000FF)+amt;
+  r=Math.min(255,r); g=Math.min(255,g); b=Math.min(255,b);
+  return `rgb(${r},${g},${b})`;
+}
+function fillTray(containerId){
+  const c = $(containerId); c.innerHTML='';
+  MATERIALS.forEach(m=>{ c.appendChild(makeCharacter(m, 60)); });
+}
+function dz_over(e){ e.preventDefault(); e.currentTarget.classList.add('dragover'); }
+function dz_leave(e){ e.currentTarget.classList.remove('dragover'); }
+
+function spawnParticles(stageEl, opts){
+  const n = opts.count||14;
+  for(let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className='particle';
+    const size = opts.size ? opts.size() : (3+Math.random()*5);
+    p.style.width=size+'px'; p.style.height=size+'px';
+    p.style.background = opts.color || '#fff';
+    p.style.left = (opts.x + (Math.random()*opts.spread - opts.spread/2))+'px';
+    p.style.top = (opts.y)+'px';
+    p.style.opacity = .9;
+    stageEl.appendChild(p);
+    const dx = (Math.random()-0.5)*(opts.dx||60);
+    const dy = opts.dy ? opts.dy() : -(40+Math.random()*60);
+    const dur = 700+Math.random()*600;
+    p.animate([
+      {transform:'translate(0,0)', opacity:.9},
+      {transform:`translate(${dx}px, ${dy}px)`, opacity:0}
+    ], {duration:dur, easing:'ease-out'});
+    setTimeout(()=>p.remove(), dur+50);
+  }
+}
+
+/* ======================================================================
+   LABORATORIO 1 — CÁMARA TÉRMICA
+   ====================================================================== */
+let thermalState = {material:null, doorOpen:false, power:false, temp:0, charEl:null, dragging:false, melted:false};
+
+function buildThermalTray(){ fillTray('thermalTray'); }
+$('oven') && ($('oven').ondragover = e=>{e.preventDefault();});
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildThermalTray(); fillTray('pressTray'); fillTray('hardTray'); fillTray('corrTray');
+  $('oven').addEventListener('dragover', e=>e.preventDefault());
+  $('oven').addEventListener('drop', e=>{
+    e.preventDefault();
+    if(!thermalState.doorOpen){ explain('Puerta cerrada','Abre la puerta del horno antes de introducir el material.'); return; }
+    const id = e.dataTransfer.getData('text/plain');
+    placeInOven(id);
+  });
+  setupKnob('tempKnob','tempPointer', val=>{
+    if(!thermalState.power){ return; }
+    thermalState.temp = val;
+    updateThermalTemp();
+  });
+});
+
+function placeInOven(id){
+  const mat = MATERIALS.find(m=>m.id===id);
+  if(!mat) return;
+  thermalState.material = mat; thermalState.melted=false; thermalState.temp=0;
+  $('tempPointer').style.transform = 'translateX(-50%) rotate(0deg)';
+  $('tempKnobVal').textContent='0°C'; $('tempDigital').textContent='0°C';
+  const win = $('ovenWindow'); win.innerHTML='';
+  const ch = makeCharacter(mat, 70); ch.classList.add('breathing'); ch.draggable=false; ch.style.cursor='default';
+  win.appendChild(ch);
+  thermalState.charEl = ch;
+  explain('Material cargado', `${mat.name} está dentro del horno. Cierra la puerta y enciende el equipo para comenzar.`);
+}
+function toggleDoor(){
+  thermalState.doorOpen = !thermalState.doorOpen;
+  $('doorSwitch').classList.toggle('on', thermalState.doorOpen);
+  $('oven').classList.toggle('open', thermalState.doorOpen);
+}
+function togglePower(){
+  if(!thermalState.material){ explain('Sin material','Coloca un material dentro del horno antes de encenderlo.'); return; }
+  if(thermalState.doorOpen){ explain('Puerta abierta','Cierra la puerta antes de encender el horno.'); return; }
+  thermalState.power = !thermalState.power;
+  $('powerSwitch').classList.toggle('on', thermalState.power);
+  $('oven').classList.toggle('heating', thermalState.power);
+}
+function updateThermalTemp(){
+  const t = thermalState.temp;
+  $('tempKnobVal').textContent = t+'°C';
+  $('tempDigital').textContent = t+'°C';
+  $('heatGlow').style.background = `radial-gradient(circle, rgba(255,${Math.max(20,140-t)},30,${t/220}), transparent 70%)`;
+  const mat = thermalState.material, ch = thermalState.charEl;
+  if(!mat || !ch) return;
+  const hue = Math.min(t*1.4, 360);
+  const meltThreshold = 40 + mat.meltRes*0.9; // escala simulada
+  // color shift hacia rojo/naranja con el calor
+  ch.style.filter = `brightness(${1+t/250}) saturate(${1+t/300})`;
+  ch.style.boxShadow = t>60 ? `0 0 ${Math.min(t/2,40)}px rgba(255,90,30,${Math.min(t/200,0.8)})` : '';
+  if(t>30 && t<meltThreshold && Math.random()<0.04){
+    spawnParticles($('thermalStage'), {x:115,y:90,spread:30,color:'rgba(200,200,200,0.4)',count:2,dy:()=>-30-Math.random()*30});
+  }
+  if(t>=meltThreshold && !thermalState.melted){
+    thermalState.melted = true;
+    if(mat.brittleness>70){
+      ch.style.transition='transform .6s';
+      ch.style.transform='scale(0.9) rotate(8deg)';
+      ch.style.boxShadow='0 0 30px rgba(255,255,255,0.6)';
+      spawnParticles($('thermalStage'), {x:115,y:90,spread:50,color:'#cfcfcf',count:18,dy:()=>-(20+Math.random()*40)});
+      explain('Choque térmico', `${mat.name} es un cerámico frágil: ante el calor extremo desarrolla microfisuras en lugar de fundirse.`);
+    } else if(mat.meltRes<25){
+      ch.style.transition='transform 1.4s ease-in';
+      ch.style.transform='scaleY(0.35) scaleX(1.4)';
+      ch.style.borderRadius='50% 50% 60% 60% / 30% 30% 70% 70%';
+      explain('Fusión', `${mat.name} tiene un punto de fusión bajo: se ablanda y colapsa al alcanzar ${t}°C.`);
+    } else {
+      ch.style.transition='transform .8s';
+      ch.style.transform='scale(1.12)';
+      ch.style.boxShadow='0 0 40px rgba(255,80,20,0.7)';
+      explain('Brillo al rojo vivo', `${mat.name} resiste altas temperaturas: se dilata levemente y emite brillo incandescente.`);
+    }
+  }
+  if(t>=90 && Math.random()<0.06){
+    spawnParticles($('thermalStage'), {x:115,y:60,spread:50,color:'rgba(120,120,120,0.5)',count:1,dy:()=>-(60+Math.random()*50)});
+  }
+}
+function resetThermal(){
+  thermalState = {material:null, doorOpen:false, power:false, temp:0, charEl:null, melted:false};
+  $('doorSwitch').classList.remove('on'); $('powerSwitch').classList.remove('on');
+  $('oven').classList.remove('open','heating');
+  $('ovenWindow').innerHTML=''; $('tempDigital').textContent='0°C'; $('tempKnobVal').textContent='0°C';
+  $('tempPointer').style.transform='translateX(-50%) rotate(0deg)';
+  $('heatGlow').style.background='transparent';
+}
+
+/* ======================================================================
+   PERILLAS GENÉRICAS (rotary knob por arrastre)
+   ====================================================================== */
+function setupKnob(knobId, pointerId, onChange){
+  const knob = $(knobId), pointer = $(pointerId);
+  let dragging=false, value=0;
+  function angleFromValue(v){ return -135 + (v/100)*270; }
+  knob.addEventListener('mousedown', e=>{ dragging=true; });
+  window.addEventListener('mousemove', e=>{
+    if(!dragging) return;
+    const rect = knob.getBoundingClientRect();
+    const cx = rect.left+rect.width/2, cy = rect.top+rect.height/2;
+    let ang = Math.atan2(e.clientY-cy, e.clientX-cx)*180/Math.PI + 90;
+    if(ang<0) ang+=360;
+    let norm = ang; if(norm>270 && norm<360) norm=0; if(norm>270) norm=270;
+    norm = Math.min(270, Math.max(0, ang>270?270:ang));
+    value = Math.round((norm/270)*100);
+    pointer.style.transform = `translateX(-50%) rotate(${angleFromValue(value)}deg)`;
+    onChange(value);
+  });
+  window.addEventListener('mouseup', ()=>dragging=false);
+  // touch support
+  knob.addEventListener('touchstart', e=>{ dragging=true; }, {passive:true});
+  window.addEventListener('touchmove', e=>{
+    if(!dragging) return;
+    const t=e.touches[0]; const rect=knob.getBoundingClientRect();
+    const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+    let ang = Math.atan2(t.clientY-cy, t.clientX-cx)*180/Math.PI+90;
+    if(ang<0) ang+=360;
+    let norm = Math.min(270, Math.max(0, ang>270?270:ang));
+    value = Math.round((norm/270)*100);
+    pointer.style.transform = `translateX(-50%) rotate(${angleFromValue(value)}deg)`;
+    onChange(value);
+  }, {passive:true});
+  window.addEventListener('touchend', ()=>dragging=false);
+}
+
+/* ======================================================================
+   LABORATORIO 2 — PRENSA HIDRÁULICA (motor físico con deformación SVG)
+   ====================================================================== */
+const PRESS_RIG_W = 280, PRESS_RIG_H = 340;
+const PLATFORM_TOP = PRESS_RIG_H - 48 - 14;     // y donde descansa la base del material
+const PISTON_H = 34;
+const PISTON_START_TOP = 110;                    // posición de reposo del pistón
+
+let pressState = {material:null, running:false, deformed:false};
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs){
+  const el = document.createElementNS(SVG_NS, tag);
+  for(const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+function pressDrop(e){
+  e.preventDefault();
+  document.querySelectorAll('#pressDrop, #pressStage').forEach(z=>z.classList.remove('dragover'));
+  if(pressState.running) return;
+  const id = e.dataTransfer.getData('text/plain');
+  const mat = MATERIALS.find(m=>m.id===id); if(!mat) return;
+  loadMaterialOnPress(mat);
+}
+
+function loadMaterialOnPress(mat){
+  pressState.material = mat; pressState.deformed = false;
+  $('pressDrop').classList.add('filled');
+  $('pressDrop').innerHTML = `<div class="drop-hint">${mat.name} sobre la plataforma</div>`;
+  $('pressStartBtn').disabled = false;
+  $('pressDigital').textContent = '0 kN';
+  resetPistonVisual();
+  drawPressMaterial(mat, baseDims(mat), 1);
+  explain('Material listo', `${mat.name} está centrado sobre la plataforma. Presiona INICIAR COMPRESIÓN para comenzar.`);
+}
+
+/* dimensiones base del cuerpo del material (ancho/alto en px del viewBox 280x340) */
+function baseDims(mat){
+  return { w: 84, h: 70 };
+}
+
+/* dibuja (o redibuja) el material como geometría SVG real, nunca oculto por el pistón */
+function drawPressMaterial(mat, dims, opacity, cracked){
+  const layer = $('pressMaterialLayer');
+  layer.innerHTML = '';
+  const cx = PRESS_RIG_W/2;
+  const w = dims.w, h = dims.h;
+  const x = cx - w/2, y = PLATFORM_TOP - h;
+
+  // sombra dinámica (más ancha cuanto más se ensancha el material)
+  const shadow = svgEl('ellipse', {
+    cx: cx, cy: PLATFORM_TOP+3, rx: w/2 + 6, ry: 6,
+    fill: 'rgba(0,0,0,0.45)'
+  });
+  layer.appendChild(shadow);
+
+  const g = svgEl('g', {opacity: opacity});
+  // cuerpo del material con esquinas redondeadas (deformación geométrica real, no escalado CSS)
+  const rx = Math.min(14, w*0.18);
+  const body = svgEl('rect', {
+    x, y, width:w, height:h, rx, ry:rx,
+    fill: `url(#pgrad-${mat.id})`, stroke:'rgba(255,255,255,0.18)', 'stroke-width':1.4
+  });
+  // gradiente único por material
+  let defs = layer.querySelector('defs');
+  if(!defs){ defs = svgEl('defs', {}); layer.insertBefore(defs, layer.firstChild); }
+  if(!defs.querySelector('#pgrad-'+mat.id)){
+    const grad = svgEl('radialGradient', {id:'pgrad-'+mat.id, cx:'35%', cy:'25%', r:'80%'});
+    grad.appendChild(svgEl('stop', {offset:'0%','stop-color':lighten(mat.color,22)}));
+    grad.appendChild(svgEl('stop', {offset:'100%','stop-color':mat.color}));
+    defs.appendChild(grad);
+  }
+  g.appendChild(body);
+
+  // rostro (ojos + boca) reposicionado según el tamaño actual del cuerpo
+  const eyeY = y + h*0.4, mouthY = y + h*0.68;
+  [cx-10, cx+10].forEach(ex=>{
+    g.appendChild(svgEl('circle', {cx:ex, cy:eyeY, r:3, fill:'#0a1322'}));
+  });
+  const mouthPath = (h < 30)
+    ? `M ${cx-9} ${mouthY} Q ${cx} ${mouthY-5} ${cx+9} ${mouthY}`   // gesto de esfuerzo cuando está muy comprimido
+    : `M ${cx-8} ${mouthY-2} Q ${cx} ${mouthY+4} ${cx+8} ${mouthY-2}`;
+  g.appendChild(svgEl('path', {d:mouthPath, fill:'none', stroke:'#0a1322', 'stroke-width':2, 'stroke-linecap':'round'}));
+
+  // grietas (solo materiales frágiles, aparecen progresivamente)
+  if(cracked){
+    const crackLines = [
+      `M ${cx-w*0.28} ${y+h*0.15} L ${cx-w*0.05} ${y+h*0.5} L ${cx-w*0.22} ${y+h*0.9}`,
+      `M ${cx+w*0.3} ${y+h*0.1} L ${cx+w*0.06} ${y+h*0.55} L ${cx+w*0.26} ${y+h*0.92}`,
+      `M ${cx-w*0.05} ${y+h*0.5} L ${cx+w*0.06} ${y+h*0.55}`
+    ];
+    crackLines.forEach(d=>{
+      g.appendChild(svgEl('path', {d, fill:'none', stroke:'#1a1d22', 'stroke-width':1.6, 'stroke-linecap':'round'}));
+    });
+  }
+  layer.appendChild(g);
+  return {x,y,w,h};
+}
+
+function shakePress(){
+  const rig = $('pressRig');
+  rig.classList.remove('shaking'); void rig.offsetWidth; rig.classList.add('shaking');
+}
+
+function resetPistonVisual(){
+  $('pressHead').style.top = PISTON_START_TOP+'px';
+}
+
+/* easing simple */
+function easeInOut(t){ return t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
+
+function startPress(){
+  if(pressState.running || !pressState.material) return;
+  pressState.running = true; pressState.deformed = false;
+  $('pressStartBtn').disabled = true;
+  const mat = pressState.material;
+  const base = baseDims(mat);
+
+  // --- Parámetros físicos derivados de las propiedades del material ---
+  const resistFactor = (mat.hardness*0.5 + (100-mat.brittleness)*0.3 + mat.meltRes*0.2)/100; // 0..~1, mayor = más rígido
+  const isFracture = mat.brittleness >= 80; // cerámicos
+  const heightReduction = isFracture ? 0.18 : Math.min(0.62, (1-resistFactor)*0.75 + 0.06); // fracción que se reduce
+  const widthExpansion  = isFracture ? 0.04 : Math.min(0.45, (1-resistFactor)*0.5 + (mat.ductility/100)*0.15);
+  const finalH = Math.max(base.h*(1-heightReduction), 14);
+  const finalW = base.w*(1+widthExpansion);
+  const fractureAtProgress = 0.55; // momento de la compresión en que la cerámica rompe
+
+  const contactTop = (PLATFORM_TOP - base.h) - PISTON_H; // el pistón toca exactamente la cara superior del material
+  const APPROACH_MS = 1100, COMPRESS_MS = 1300, HOLD_MS = 650, RETURN_MS = 1300;
+  let contactTriggered = false, fractureTriggered = false;
+  let kn = 0;
+  const knInterval = setInterval(()=>{ if(pressState.running){ kn += 3+Math.random()*3; $('pressDigital').textContent = Math.round(kn)+' kN'; } }, 110);
+
+  const t0 = performance.now();
+  function approachFrame(now){
+    const p = Math.min(1, (now-t0)/APPROACH_MS);
+    const top = PISTON_START_TOP + (contactTop-PISTON_START_TOP)*easeInOut(p);
+    $('pressHead').style.top = top+'px';
+    if(p>=1){
+      contactTriggered = true; shakePress();
+      explain('Contacto', `El pistón hace contacto con ${mat.name}. Comienza la compresión.`);
+      requestAnimationFrame(compressFrame.bind(null, performance.now()));
+    } else {
+      requestAnimationFrame(approachFrame);
+    }
+  }
+  function compressFrame(tStart, now){
+    const p = Math.min(1, (now-tStart)/COMPRESS_MS);
+    const e = easeInOut(p);
+
+    if(isFracture && !fractureTriggered && p>=fractureAtProgress){
+      fractureTriggered = true;
+      fractureMaterial(mat, base, fractureAtProgress);
+    }
+
+    if(!isFracture || !fractureTriggered){
+      const curH = base.h - (base.h-finalH)*e;
+      const curW = base.w + (finalW-base.w)*e;
+      drawPressMaterial(mat, {w:curW, h:curH}, 1, false);
+      const pistonTop = (PLATFORM_TOP - curH) - PISTON_H;
+      $('pressHead').style.top = pistonTop+'px';
+      if(p>0.15 && p<0.22) shakePress();
+    } else {
+      // tras la fractura, el pistón continúa un breve descenso simbólico sobre los fragmentos
+      const pistonTop = contactTop + 10*e;
+      $('pressHead').style.top = pistonTop+'px';
+    }
+
+    if(p>=1){
+      pressState.deformed = true;
+      clearInterval(knInterval);
+      finishCompression(mat, isFracture, finalH, finalW, base);
+      setTimeout(()=>holdThenReturn(mat, isFracture), HOLD_MS);
+    } else {
+      requestAnimationFrame(compressFrame.bind(null, tStart));
+    }
+  }
+  requestAnimationFrame(approachFrame);
+
+  function holdThenReturn(mat, isFracture){
+    const startTop = parseFloat($('pressHead').style.top);
+    const t1 = performance.now();
+    function returnFrame(now){
+      const p = Math.min(1, (now-t1)/RETURN_MS);
+      const top = startTop + (PISTON_START_TOP-startTop)*easeInOut(p);
+      $('pressHead').style.top = top+'px';
+      if(p<1) requestAnimationFrame(returnFrame);
+      else { pressState.running = false; }
+    }
+    requestAnimationFrame(returnFrame);
+  }
+}
+
+function fractureMaterial(mat, base, atProgress){
+  const curH = base.h*(1-0.06), curW = base.w*1.03;
+  drawPressMaterial(mat, {w:curW, h:curH}, 1, true);
+  shakePress();
+  setTimeout(()=>{
+    // el cuerpo se desvanece en fragmentos visibles, sin ocultarse tras la máquina (z-index superior)
+    const layer = $('pressMaterialLayer');
+    const g = layer.querySelector('g');
+    if(g){ g.style.transition='opacity .35s'; g.style.opacity='0'; }
+    const stageEl = $('pressStage');
+    const sx = stageEl.clientWidth/2, sy = stageEl.clientHeight/2 + 40;
+    spawnParticles(stageEl, {x: sx, y: sy, spread:90, color: mat.color, count:24, dy:()=>-(20+Math.random()*70)});
+    explain('Rotura frágil', `${mat.name} se mantiene rígido hasta superar su límite y luego se fractura repentinamente en fragmentos: comportamiento típico de un material frágil.`);
+  }, 160);
+}
+
+function finishCompression(mat, isFracture, finalH, finalW, base){
+  if(isFracture) return; // la explicación de fractura ya se mostró
+  const reduction = 1-(finalH/base.h);
+  if(reduction<0.15){
+    explain('Apenas se comprime', `${mat.name} conserva casi toda su forma original: su alta resistencia mecánica absorbe la carga sin deformarse significativamente.`);
+  } else if(reduction<0.35){
+    explain('Compresión ligera', `${mat.name} se aplasta ligeramente y se ensancha un poco, mostrando un comportamiento dúctil moderado.`);
+  } else {
+    explain('Compresión elástica pronunciada', `${mat.name} se comprime bastante bajo la carga, evidenciando baja rigidez y alta deformabilidad.`);
+  }
+}
+
+function resetPress(){
+  pressState = {material:null, running:false, deformed:false};
+  resetPistonVisual();
+  $('pressMaterialLayer').innerHTML = '';
+  $('pressDrop').classList.remove('filled'); $('pressDrop').innerHTML = '<div class="drop-hint">Arrastra un material a la plataforma</div>';
+  $('pressStartBtn').disabled = true; $('pressDigital').textContent = '0 kN';
+}
+
+/* ======================================================================
+   LABORATORIO 3 — ENSAYO DE DUREZA (Canvas rediseñado)
+   ====================================================================== */
+function getHardCategory(mat){
+  const h=mat.hardness;
+  if(h<=20) return 'soft';
+  if(h<=45) return 'medium';
+  if(h<=75) return 'hard';
+  return 'veryhard';
+}
+const HARD_CAT={
+  soft:    {label:'Blando',   rmColor:'linear-gradient(90deg,#ff5c5c,#ff9a5c)', rmPct:18},
+  medium:  {label:'Medio',    rmColor:'linear-gradient(90deg,#ffb454,#ffd700)', rmPct:42},
+  hard:    {label:'Duro',     rmColor:'linear-gradient(90deg,#3f8cff,#39e6e0)', rmPct:68},
+  veryhard:{label:'Muy duro', rmColor:'linear-gradient(90deg,#8a6bff,#c084fc)', rmPct:96},
+};
+let hardNew={mat1:null,mat2:null,compareMode:false,running:false,anim:null};
+let _audioCtx=null;
+function getAudioCtx(){if(!_audioCtx)_audioCtx=new(window.AudioContext||window.webkitAudioContext)();return _audioCtx;}
+function playFriction(cat,duration){
+  try{
+    const ctx=getAudioCtx();
+    const buf=ctx.createBuffer(1,ctx.sampleRate*duration,ctx.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(cat==='soft'?0.35:cat==='medium'?0.2:cat==='hard'?0.12:0.06);
+    const src=ctx.createBufferSource(); src.buffer=buf;
+    const gain=ctx.createGain(); gain.gain.setValueAtTime(.18,ctx.currentTime); gain.gain.linearRampToValueAtTime(0,ctx.currentTime+duration);
+    const filt=ctx.createBiquadFilter(); filt.type='bandpass';
+    filt.frequency.value=cat==='soft'?400:cat==='medium'?900:cat==='hard'?2200:4800; filt.Q.value=1.5;
+    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+    src.start(); src.stop(ctx.currentTime+duration);
+  }catch(e){}
+}
+const HC=()=>document.getElementById('hardCanvas');
+function hcDraw(mat1,mat2,phase,progress,p1,p2){
+  const canvas=HC(); if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const compare=!!mat2;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0c1424'); bg.addColorStop(1,'#070c16');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  if(compare){
+    ctx.strokeStyle='rgba(138,107,255,0.4)'; ctx.lineWidth=2; ctx.setLineDash([8,6]);
+    ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,H); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font='bold 13px JetBrains Mono,monospace'; ctx.fillStyle='rgba(138,107,255,0.7)'; ctx.textAlign='center';
+    ctx.fillText(mat1.name,W/4,22); ctx.fillText(mat2.name,3*W/4,22);
+    drawScratchScene(ctx,mat1,phase,progress,p1,W*0.05,W*0.44,H);
+    drawScratchScene(ctx,mat2,phase,progress,p2,W*0.55,W*0.44,H);
+  } else {
+    drawScratchScene(ctx,mat1,phase,progress,p1,W*0.1,W*0.8,H);
+  }
+}
+function drawScratchScene(ctx,mat,phase,progress,particles,startX,blockW,H){
+  const cat=getHardCategory(mat);
+  const blockH=80,blockY=H-110,blockX=startX;
+  const faceR=22,faceX=blockX+blockW-faceR-10,faceY=blockY-faceR-4;
+  const grd=ctx.createLinearGradient(blockX,blockY,blockX,blockY+blockH);
+  grd.addColorStop(0,lightenHex2(mat.color,30)); grd.addColorStop(1,mat.color);
+  ctx.fillStyle=grd; roundRect2(ctx,blockX,blockY,blockW,blockH,10); ctx.fill();
+  const shine=ctx.createLinearGradient(blockX,blockY,blockX,blockY+20);
+  shine.addColorStop(0,'rgba(255,255,255,0.25)'); shine.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=shine; roundRect2(ctx,blockX,blockY,blockW,20,10); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1.5;
+  roundRect2(ctx,blockX,blockY,blockW,blockH,10); ctx.stroke();
+  drawFace2(ctx,faceX,faceY,faceR,mat.color,cat,phase,progress);
+  if(phase==='scratch'||phase==='done'){
+    const scratchDepth=getScratchDepth2(cat);
+    const scratchLen=blockW*0.75;
+    const sx=blockX+blockW*0.1, sy=blockY+6;
+    const ex=sx+scratchLen*(phase==='done'?1:progress);
+    ctx.save(); ctx.beginPath(); ctx.rect(blockX,blockY,blockW,blockH); ctx.clip();
+    if(scratchDepth>0.02){
+      const gw=2+scratchDepth*14;
+      const grooveGrd=ctx.createLinearGradient(sx,sy,sx,sy+scratchDepth*36+4);
+      grooveGrd.addColorStop(0,'rgba(0,0,0,0.7)'); grooveGrd.addColorStop(0.4,'rgba(0,0,0,0.4)'); grooveGrd.addColorStop(1,'rgba(0,0,0,0.1)');
+      ctx.fillStyle=grooveGrd;
+      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,sy); ctx.lineTo(ex+gw/2,sy+scratchDepth*36+4); ctx.lineTo(sx-gw/2,sy+scratchDepth*36+4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle=getScratchColor2(cat); ctx.lineWidth=Math.max(1.5,scratchDepth*8);
+      ctx.beginPath(); ctx.moveTo(sx,sy+2); ctx.lineTo(ex,sy+2); ctx.stroke();
+    } else if(scratchDepth>0){
+      ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(sx,sy+1); ctx.lineTo(ex,sy+1); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  const armX=blockX+blockW*0.1+(phase==='scratch'||phase==='done'?(blockW*0.75*(phase==='done'?1:progress)):0);
+  const armTopY=10;
+  const tipY=(phase==='idle')?blockY-60:(phase==='descend')?blockY-60+(blockY-10-60)*progress*0.9:blockY-4;
+  const armGrd=ctx.createLinearGradient(armX-4,armTopY,armX+4,armTopY);
+  armGrd.addColorStop(0,'#4a5e88'); armGrd.addColorStop(1,'#2a3555');
+  ctx.fillStyle=armGrd; ctx.fillRect(armX-4,armTopY,8,tipY-armTopY);
+  ctx.save();
+  ctx.shadowColor='rgba(138,107,255,0.9)'; ctx.shadowBlur=12; ctx.fillStyle='#b39ddb';
+  ctx.beginPath(); ctx.moveTo(armX,tipY+14); ctx.lineTo(armX-9,tipY); ctx.lineTo(armX,tipY-4); ctx.lineTo(armX+9,tipY); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.45)';
+  ctx.beginPath(); ctx.moveTo(armX,tipY-2); ctx.lineTo(armX-4,tipY+4); ctx.lineTo(armX,tipY+6); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  for(const p of particles){
+    ctx.save(); ctx.globalAlpha=p.life/p.maxLife; ctx.fillStyle=p.color;
+    if(p.type==='spark'){ctx.shadowColor=p.color;ctx.shadowBlur=6;ctx.fillRect(p.x-1,p.y-1,2+(1-p.life/p.maxLife)*3,2);}
+    else{ctx.beginPath();ctx.arc(p.x,p.y,p.r*(p.life/p.maxLife)*0.8+0.5,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+  }
+  ctx.fillStyle='#1a2236'; roundRect2(ctx,blockX-10,blockY+blockH,blockW+20,14,4); ctx.fill();
+}
+function drawFace2(ctx,cx,cy,r,color,cat,phase,progress){
+  const grd=ctx.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.1,cx,cy,r);
+  grd.addColorStop(0,lightenHex2(color,40)); grd.addColorStop(1,color);
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=grd; ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.fillStyle='rgba(10,20,40,0.85)';
+  ctx.beginPath(); ctx.ellipse(cx-r*0.3,cy-r*0.1,2.5,3,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx+r*0.3,cy-r*0.1,2.5,3,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(10,20,40,0.8)'; ctx.lineWidth=2; ctx.lineCap='round';
+  const mp=(phase==='scratch'||phase==='done');
+  ctx.beginPath();
+  if(cat==='soft'&&mp){
+    ctx.arc(cx,cy+r*0.28,r*0.28,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+    ctx.strokeStyle='rgba(80,160,255,0.8)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(cx-r*0.3,cy+r*0.1); ctx.quadraticCurveTo(cx-r*0.28,cy+r*0.35,cx-r*0.22,cy+r*0.5); ctx.stroke();
+  } else if(cat==='medium'&&mp){
+    ctx.arc(cx,cy+r*0.55,r*0.25,Math.PI*1.15,Math.PI*1.85); ctx.stroke();
+  } else if((cat==='hard'||cat==='veryhard')&&mp){
+    ctx.arc(cx,cy+r*0.35,r*0.25,Math.PI*0.15,Math.PI*0.85); ctx.stroke();
+  } else {
+    ctx.moveTo(cx-r*0.25,cy+r*0.28); ctx.lineTo(cx+r*0.25,cy+r*0.28); ctx.stroke();
+  }
+  if(cat==='soft'&&mp){
+    ctx.fillStyle='rgba(255,100,80,0.3)';
+    ctx.beginPath(); ctx.ellipse(cx-r*0.55,cy+r*0.08,r*0.22,r*0.12,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx+r*0.55,cy+r*0.08,r*0.22,r*0.12,0,0,Math.PI*2); ctx.fill();
+  }
+}
+function getScratchDepth2(cat){return {soft:0.95,medium:0.4,hard:0.12,veryhard:0.0}[cat];}
+function getScratchColor2(cat){return {soft:'rgba(180,80,40,0.9)',medium:'rgba(160,140,100,0.75)',hard:'rgba(120,150,200,0.5)',veryhard:'rgba(200,200,220,0.2)'}[cat];}
+function roundRect2(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+}
+function lightenHex2(hex,amt){
+  const c=hex.replace('#',''); let num=parseInt(c,16)||0;
+  let r=((num>>16)&0xff)+amt,g=((num>>8)&0xff)+amt,b=(num&0xff)+amt;
+  return `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`;
+}
+function spawnHardParticles(mat,startX,blockW,blockY,progress){
+  const cat=getHardCategory(mat);
+  const sx=startX+blockW*0.1+blockW*0.75*progress, sy=blockY+4;
+  const p=[];
+  if(cat==='soft'){for(let i=0;i<4;i++)p.push({x:sx,y:sy,vx:(Math.random()-0.5)*3.5,vy:-(1+Math.random()*3),r:2+Math.random()*3.5,color:mat.color,life:1,maxLife:1,type:'chip'});}
+  else if(cat==='medium'){for(let i=0;i<2;i++)p.push({x:sx,y:sy,vx:(Math.random()-0.5)*2.5,vy:-(0.8+Math.random()*2.5),r:1.5+Math.random()*2,color:mat.color,life:1,maxLife:1,type:'chip'});}
+  else if(cat==='veryhard'){for(let i=0;i<5;i++){const angle=(Math.random()-0.5)*1.5-Math.PI/2,spd=3+Math.random()*5;p.push({x:sx,y:sy,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,r:1,color:'#ffe066',life:1,maxLife:1,type:'spark'});}}
+  return p;
+}
+function startScratchNew(){
+  if(hardNew.running||!hardNew.mat1)return;
+  hardNew.running=true; $('hardStartBtn').disabled=true;
+  const cat1=getHardCategory(hardNew.mat1);
+  const ci=HARD_CAT[cat1];
+  $('rmFill').style.background=ci.rmColor; $('rmFill').style.width=ci.rmPct+'%'; $('rmLabel').textContent=ci.label;
+  playFriction(cat1,3.5);
+  let phase='descend',phaseT=0,p1=[],p2=[],lastSpawn=0,scratchProgress=0;
+  const canvas=HC(), W=canvas.width, H=canvas.height;
+  const compare=hardNew.compareMode&&!!hardNew.mat2;
+  const startX1=compare?W*0.05:W*0.1, blockW1=compare?W*0.44:W*0.8;
+  const startX2=W*0.55, blockW2=W*0.44;
+  const blockY=H-110;
+  const SPEEDS={descend:0.04,press:0.02,scratch:0.008};
+  function frame(ts){
+    phaseT+=(SPEEDS[phase]||0);
+    if(phase==='descend'&&phaseT>=1){phase='press';phaseT=0;}
+    else if(phase==='press'&&phaseT>=1){phase='scratch';phaseT=0;scratchProgress=0;playFriction(cat1,3.5);}
+    else if(phase==='scratch'){
+      scratchProgress=Math.min(1,scratchProgress+0.008);
+      if(ts-lastSpawn>(cat1==='veryhard'?60:cat1==='soft'?30:80)){
+        p1.push(...spawnHardParticles(hardNew.mat1,startX1,blockW1,blockY,scratchProgress));
+        if(compare&&hardNew.mat2) p2.push(...spawnHardParticles(hardNew.mat2,startX2,blockW2,blockY,scratchProgress));
+        lastSpawn=ts;
+      }
+      if(scratchProgress>=1){phase='done';phaseT=0;finishScratch();}
+    }
+    for(const p of [...p1,...p2]){p.x+=p.vx;p.y+=p.vy;p.vy+=0.18;p.life-=0.025;}
+    p1=p1.filter(p=>p.life>0); p2=p2.filter(p=>p.life>0);
+    const prog=phase==='descend'?phaseT:phase==='press'?1:phase==='scratch'?scratchProgress:1;
+    hcDraw(hardNew.mat1,compare?hardNew.mat2:null,phase,prog,p1,p2);
+    if(phase!=='done') hardNew.anim=requestAnimationFrame(frame);
+    else hcDraw(hardNew.mat1,compare?hardNew.mat2:null,'done',1,p1,p2);
+  }
+  hardNew.anim=requestAnimationFrame(frame);
+}
+function finishScratch(){
+  hardNew.running=false;
+  const cat=getHardCategory(hardNew.mat1), mat=hardNew.mat1;
+  const msgs={
+    soft:`${mat.name} presenta dureza muy baja. La punta diamantada deja un surco profundo con virutas visibles — su resistencia al rayado es mínima.`,
+    medium:`${mat.name} tiene dureza moderada. Se forma una marca superficial: la punta penetra levemente pero el material ofrece resistencia.`,
+    hard:`${mat.name} es un material duro. La punta apenas produce una línea fina — su estructura resiste eficazmente el rayado.`,
+    veryhard:`${mat.name} es extremadamente duro. La punta diamantada prácticamente resbala, generando chispas por el roce sin dejar marca visible.`,
+  };
+  explain('Resultado del ensayo',msgs[cat]);
+  $('hardStartBtn').disabled=false;
+}
+function hardDropNew(e){
+  e.preventDefault(); e.currentTarget.classList.remove('dragover');
+  const id=e.dataTransfer.getData('text/plain');
+  const mat=MATERIALS.find(m=>m.id===id); if(!mat)return;
+  hardNew.mat1=mat;
+  $('hardDrop').classList.add('filled');
+  $('hardDrop').innerHTML=`<div class="mat-badge" style="background:${mat.color}22;color:${mat.color};border:1px solid ${mat.color}55;"><i class="fa-solid fa-cube"></i> ${mat.name}</div>`;
+  $('hardStartBtn').disabled=false;
+  const cat=getHardCategory(mat), ci=HARD_CAT[cat];
+  $('rmFill').style.background=ci.rmColor; $('rmFill').style.width=ci.rmPct+'%'; $('rmLabel').textContent=ci.label;
+  hcDraw(hardNew.mat1,hardNew.compareMode&&hardNew.mat2?hardNew.mat2:null,'idle',0,[],[]);
+  explain('Material cargado',`${mat.name} está sobre la plataforma. Inicia el ensayo para ver la resistencia al rayado.`);
+}
+function compareDropNew(e){
+  e.preventDefault(); e.currentTarget.classList.remove('dragover');
+  const id=e.dataTransfer.getData('text/plain');
+  const mat=MATERIALS.find(m=>m.id===id); if(!mat)return;
+  hardNew.mat2=mat;
+  $('compareSlot').classList.add('filled');
+  $('compareSlot').innerHTML=`<div class="mat-badge" style="background:${mat.color}22;color:${mat.color};border:1px solid ${mat.color}55;"><i class="fa-solid fa-cube"></i> ${mat.name}</div>`;
+  hcDraw(hardNew.mat1,hardNew.mat2,'idle',0,[],[]);
+}
+function toggleCompare(){
+  hardNew.compareMode=!hardNew.compareMode;
+  $('comparePanel').classList.toggle('active',hardNew.compareMode);
+  $('compareToggleBtn').innerHTML=hardNew.compareMode?'<i class="fa-solid fa-xmark"></i> Cancelar comparación':'<i class="fa-solid fa-code-compare"></i> Comparar con otro material';
+  if(!hardNew.compareMode){hardNew.mat2=null;}
+  if(hardNew.mat1) hcDraw(hardNew.mat1,hardNew.compareMode&&hardNew.mat2?hardNew.mat2:null,'idle',0,[],[]);
+}
+function resetHardNew(){
+  cancelAnimationFrame(hardNew.anim);
+  hardNew={mat1:null,mat2:null,compareMode:false,running:false,anim:null};
+  $('hardDrop').classList.remove('filled'); $('hardDrop').innerHTML='<div class="drop-hint" id="hardDropHint">Arrastra un material aquí</div>';
+  $('comparePanel').classList.remove('active');
+  $('compareSlot').classList.remove('filled'); $('compareSlot').innerHTML='<span id="compareHint">Arrastra el 2° material aquí</span>';
+  $('compareToggleBtn').innerHTML='<i class="fa-solid fa-code-compare"></i> Comparar con otro material';
+  $('rmFill').style.width='0%'; $('rmLabel').textContent='—';
+  $('hardStartBtn').disabled=true;
+  const c=HC(); if(c){const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);}
+}
+
+/* ======================================================================
+   LABORATORIO 4 — CÁMARA DE CORROSIÓN
+   ====================================================================== */
+const ENV_DATA = {
+  agua:{label:'Agua', color:'rgba(80,160,255,0.5)', aggressiveness:0.4},
+  salada:{label:'Agua salada', color:'rgba(60,200,180,0.5)', aggressiveness:0.75},
+  acido:{label:'Ácido', color:'rgba(180,255,80,0.5)', aggressiveness:1.1},
+  industrial:{label:'Ambiente industrial', color:'rgba(255,170,80,0.5)', aggressiveness:0.9},
+};
+let corrState = {material:null, env:null, running:false};
+function selectEnv(env){
+  corrState.env = env;
+  document.querySelectorAll('.env-btn').forEach(b=>b.classList.toggle('active', b.dataset.env===env));
+  $('chamberLiquid').style.background = ENV_DATA[env].color;
+  $('chamberLiquid').style.height = '55%';
+  checkCorrReady();
+}
+function corrDrop(e){
+  e.preventDefault(); e.currentTarget.classList.remove('dragover');
+  const id = e.dataTransfer.getData('text/plain');
+  const mat = MATERIALS.find(m=>m.id===id); if(!mat) return;
+  corrState.material = mat;
+  $('chamber').querySelectorAll('.matchar').forEach(el=>el.remove());
+  const ch = makeCharacter(mat,58); ch.draggable=false; ch.style.position='absolute'; ch.style.bottom='40%'; ch.style.left='50%'; ch.style.transform='translate(-50%,0)'; ch.id='corrChar';
+  $('chamber').appendChild(ch);
+  $('corrDrop').innerHTML = `<div class="drop-hint">${mat.name} en la cámara</div>`;
+  checkCorrReady();
+  explain('Material sumergido', `${mat.name} está dentro de la cámara. Selecciona el ambiente e inicia el experimento.`);
+}
+function checkCorrReady(){
+  $('corrStartBtn').disabled = !(corrState.material && corrState.env);
+}
+function startCorrosion(){
+  if(corrState.running) return;
+  corrState.running = true; $('corrStartBtn').disabled=true;
+  const mat = corrState.material, env = ENV_DATA[corrState.env];
+  const ch = $('corrChar');
+  let progress = 0;
+  const sevScore = Math.max(0, (100-mat.corrosionRes) * env.aggressiveness)/100; // 0..~1.1
+  const dur = 4500;
+  const start = performance.now();
+  function frame(t){
+    progress = Math.min(1, (t-start)/dur);
+    $('corrMeter').style.width = (progress*100)+'%';
+    const sev = progress*sevScore;
+    if(sev>0.05){
+      ch.style.filter = `sepia(${Math.min(sev,1)}) hue-rotate(${-20*sev}deg) saturate(${1+sev})`;
+      ch.style.boxShadow = sev>0.3 ? `0 0 ${sev*30}px rgba(180,90,30,${Math.min(sev,0.6)})` : '';
+    }
+    if(corrState.env==='acido' && Math.random()<0.25){
+      const rect = $('chamber').getBoundingClientRect();
+      spawnParticles($('chamber'), {x:80+Math.random()*100, y:200, spread:10, color:'rgba(220,255,180,0.7)', count:1, dy:()=>-(40+Math.random()*60)});
+    }
+    if(progress<1){ requestAnimationFrame(frame); }
+    else { finishCorrosion(sevScore, mat); }
+  }
+  requestAnimationFrame(frame);
+}
+function finishCorrosion(sevScore, mat){
+  corrState.running=false;
+  if(sevScore<0.15){
+    explain('Material casi intacto', `${mat.name} permanece prácticamente intacto: su alta resistencia a la corrosión lo protege en este ambiente.`);
+  } else if(sevScore<0.45){
+    explain('Deterioro leve', `${mat.name} muestra cambios superficiales leves: comienza a perder brillo y aparecen manchas.`);
+  } else if(sevScore<0.75){
+    explain('Corrosión visible', `${mat.name} presenta oxidación y deterioro visible de su superficie tras la exposición prolongada.`);
+  } else {
+    explain('Degradación severa', `${mat.name} sufre una degradación severa: el ambiente seleccionado es altamente agresivo para este material.`);
+  }
+}
+function resetCorr(){
+  corrState = {material:null, env:null, running:false};
+  document.querySelectorAll('.env-btn').forEach(b=>b.classList.remove('active'));
+  $('chamberLiquid').style.height='0%'; $('chamberLiquid').style.background='transparent';
+  $('chamber').querySelectorAll('.matchar').forEach(el=>el.remove());
+  $('corrDrop').innerHTML='<div class="drop-hint">Arrastra un material a la cámara</div>';
+  $('corrStartBtn').disabled=true; $('corrMeter').style.width='0%';
+}
+
+/* ======================================================================
+   TEMA CLARO / OSCURO
+   ====================================================================== */
+$('themeBtn') && document.addEventListener('DOMContentLoaded', ()=>{
+  $('themeBtn').addEventListener('click', ()=>document.body.classList.toggle('light'));
+});
+</script>
+</body>
+</html>

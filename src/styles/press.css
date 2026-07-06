@@ -1,0 +1,79 @@
+/* PRESS MACHINE — prensa hidráulica con acabado metálico.
+   IMPORTANTE: las medidas de posición (rig 280x340, press-head height:34,
+   press-platform bottom:48/height:14, press-base bottom:30) las usa el motor
+   físico en press.js para sincronizar el pistón y el material — NO cambiarlas. */
+.press-rig{width:280px;height:340px;position:relative;}
+
+/* Columnas laterales del bastidor */
+.press-rig::before,.press-rig::after{
+  content:'';position:absolute;top:48px;bottom:38px;width:16px;z-index:1;border-radius:5px;
+  background:linear-gradient(90deg,#141d33,#3a4a6c 45%,#4a5e88 55%,#141d33);
+  box-shadow:inset 0 0 6px rgba(0,0,0,0.5),0 4px 10px rgba(0,0,0,0.35);
+}
+.press-rig::before{left:26px;}
+.press-rig::after{right:26px;}
+
+/* Viga superior */
+.press-frame{
+  position:absolute;top:0;left:22px;right:22px;height:60px;z-index:2;border-radius:12px;
+  background:linear-gradient(180deg,#31415f,#1a2540 70%,#131c30);
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,0.15),inset 0 -6px 12px rgba(0,0,0,0.5),0 10px 22px rgba(0,0,0,0.45);
+}
+/* tornillos de la viga */
+.press-frame::before,.press-frame::after{
+  content:'';position:absolute;top:50%;width:12px;height:12px;border-radius:50%;transform:translateY(-50%);
+  background:radial-gradient(circle at 35% 30%,#6076a6,#1a2540);box-shadow:inset 0 1px 2px rgba(0,0,0,0.6);
+}
+.press-frame::before{left:14px;}
+.press-frame::after{right:14px;}
+
+/* Vástago / cilindro hidráulico */
+.press-arm{
+  position:absolute;top:55px;left:50%;transform:translateX(-50%);width:22px;height:60px;z-index:3;
+  background:linear-gradient(90deg,#26314e,#6076a6 50%,#26314e);
+  border-radius:0 0 4px 4px;
+  box-shadow:inset -3px 0 4px rgba(0,0,0,0.4),inset 3px 0 5px rgba(255,255,255,0.12);
+}
+
+/* El pistón se posiciona vía JS (top en px) para sincronizar el contacto físico con el material */
+.press-head{
+  position:absolute;top:110px;left:50%;width:110px;height:34px;transform:translateX(-50%);z-index:6;border-radius:7px;
+  background:linear-gradient(180deg,#5a6e98,#33436b 60%,#212c48);
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,0.25),inset 0 -4px 8px rgba(0,0,0,0.45),0 8px 16px rgba(0,0,0,0.45);
+}
+/* zapata inferior del pistón */
+.press-head::before{
+  content:'';position:absolute;left:8px;right:8px;bottom:4px;height:5px;border-radius:3px;
+  background:linear-gradient(180deg,#8ea3c4,#41527a);opacity:.55;
+}
+
+/* Yunque / plataforma */
+.press-platform{
+  position:absolute;bottom:48px;left:50%;transform:translateX(-50%);width:150px;height:14px;z-index:2;border-radius:4px;
+  background:linear-gradient(180deg,#3a4a6c,#1a2236);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,0.18),0 4px 10px rgba(0,0,0,0.4);
+}
+
+/* Base pesada */
+.press-base{
+  position:absolute;bottom:30px;left:22px;right:22px;height:18px;z-index:1;border-radius:5px;
+  background:linear-gradient(180deg,#26324c,#111827);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,0.1),0 8px 16px rgba(0,0,0,0.5);
+}
+/* patas de la base */
+.press-base::before,.press-base::after{
+  content:'';position:absolute;bottom:-8px;width:26px;height:10px;border-radius:0 0 4px 4px;
+  background:linear-gradient(180deg,#1a2236,#0c111d);
+}
+.press-base::before{left:16px;}
+.press-base::after{right:16px;}
+
+/* Capa SVG del material: siempre por delante del pistón y la plataforma */
+#pressMaterialLayer{position:absolute;inset:0;pointer-events:none;z-index:8;}
+.press-rig.shaking{animation:pressShake .28s ease;}
+@keyframes pressShake{
+  0%{transform:translateX(0);} 20%{transform:translateX(-3px);} 40%{transform:translateX(3px);}
+  60%{transform:translateX(-2px);} 80%{transform:translateX(2px);} 100%{transform:translateX(0);}
+}

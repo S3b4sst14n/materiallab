@@ -1,0 +1,44 @@
+/* THERMAL CHAMBER — horno industrial con acabado metálico.
+   Se conservan las posiciones de ventana (top:30/left:25/right:25/bottom:60),
+   puerta (inset:0 + transform-origin/rotateY) y rejillas que usa thermal.js. */
+.oven{
+  width:230px;height:240px;border-radius:20px;position:relative;
+  background:linear-gradient(160deg,#28344e,#161f34 60%,#0e1526);
+  border:6px solid #223052;
+  box-shadow:inset 0 3px 6px rgba(255,255,255,0.12),inset 0 -10px 24px rgba(0,0,0,0.55),0 24px 46px rgba(0,0,0,0.55);
+}
+/* patas del horno */
+.oven::after{
+  content:'';position:absolute;bottom:-14px;left:24px;right:24px;height:14px;border-radius:0 0 8px 8px;
+  background:linear-gradient(180deg,#1a2540,#0b1120);box-shadow:0 8px 14px rgba(0,0,0,0.5);
+}
+.oven .oven-window{
+  position:absolute;top:30px;left:25px;right:25px;bottom:60px;border-radius:12px;
+  background:radial-gradient(circle at 50% 40%,#0b1220,#04060c);
+  border:4px solid #0a1320;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:.4s;
+  box-shadow:inset 0 0 22px rgba(0,0,0,0.8),inset 0 0 2px rgba(120,160,255,0.25);
+}
+.oven .oven-door{
+  position:absolute;inset:0;border-radius:16px;
+  background:linear-gradient(135deg,#33435f,#1c2743 55%,#131d33);
+  transform-origin:left center;transition:transform .6s ease;z-index:5;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;border:2px solid #3c4f77;
+  box-shadow:inset 0 3px 5px rgba(255,255,255,0.14),inset 0 -12px 26px rgba(0,0,0,0.55);
+}
+/* manija de la puerta */
+.oven .oven-door::before{
+  content:'';position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  width:9px;height:88px;border-radius:6px;
+  background:linear-gradient(90deg,#6076a6,#28345286);
+  box-shadow:0 2px 6px rgba(0,0,0,0.5),inset 0 1px 2px rgba(255,255,255,0.3);
+}
+/* insignia superior */
+.oven .oven-door::after{
+  content:'';position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  width:46px;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,#6076a6,transparent);opacity:.6;
+}
+.oven.open .oven-door{transform:rotateY(-105deg);}
+.oven .oven-vents{position:absolute;bottom:16px;left:22px;right:22px;display:flex;gap:7px;justify-content:center;}
+.oven .vent{width:11px;height:11px;border-radius:50%;background:#0a1320;box-shadow:inset 0 1px 2px rgba(0,0,0,0.7);}
+.oven.heating .vent{background:var(--red);box-shadow:0 0 10px var(--red),inset 0 0 2px #fff;animation:blink 1s infinite;}
+.heat-glow{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,80,30,0.0),transparent);transition:background 1s;pointer-events:none;}
